@@ -27,6 +27,12 @@ stdenv.mkDerivation {
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
     "-Wno-error=incompatible-pointer-types"
+    # Modern GCC (C23 defaults) treats old K&R-style "T f()" declarations as
+    # "takes zero parameters" instead of "unspecified parameters", so calls
+    # like djbdns's own `_exit(0);` against its K&R `exit.h` prototype become
+    # a hard argument-count-mismatch error. -std=gnu89 restores the old
+    # semantics djbdns was written against.
+    "-std=gnu89"
   ];
 
   postPatch = ''
