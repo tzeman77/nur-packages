@@ -20,6 +20,10 @@ in stdenv.mkDerivation rec {
 
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
+    # Modern GCC (C23 defaults) treats K&R-style "T f()" declarations as
+    # "takes zero parameters" instead of "unspecified parameters", breaking
+    # calls against this package's own K&R prototypes (e.g. _exit, getln).
+    "-std=gnu89"
   ];
 
   configurePhase = ''

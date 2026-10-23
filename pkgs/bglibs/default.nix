@@ -20,6 +20,9 @@ in stdenv.mkDerivation rec {
 
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
+    # Modern GCC (C23 defaults) rejects K&R-style "extern int select();"
+    # declarations as conflicting with glibc's full prototype.
+    "-std=gnu89"
   ];
 
   hardeningDisable = ["all"];

@@ -18,6 +18,10 @@ in stdenv.mkDerivation rec {
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
     "-Wno-error=incompatible-pointer-types"
+    # Modern GCC (C23 defaults) treats K&R-style "T f()" declarations as
+    # "takes zero parameters" instead of "unspecified parameters", breaking
+    # calls against this package's own K&R prototypes (_exit, wait_nohang).
+    "-std=gnu89"
   ];
 
   patches = [

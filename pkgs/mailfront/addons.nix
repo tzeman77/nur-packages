@@ -23,6 +23,12 @@ in stdenv.mkDerivation rec {
   buildInputs = [bglibs mailfront openssl opendkim libspf2 opendmarc];
   inherit bglibs mailfront;
 
+  NIX_CFLAGS_COMPILE = [
+    # Modern GCC (C23 defaults) rejects bglibs' K&R-style "extern int select();"
+    # declaration as conflicting with glibc's full prototype.
+    "-std=gnu89"
+  ];
+
   configurePhase = ''
     ln -sf Makefile.local Makefile
     ln -sf $mailfront/include/mailfront/*.h .

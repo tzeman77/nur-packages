@@ -18,6 +18,12 @@ in stdenv.mkDerivation rec {
 
   inherit bglibs;
 
+  NIX_CFLAGS_COMPILE = [
+    # Modern GCC (C23 defaults) rejects bglibs' K&R-style "extern int select();"
+    # declaration as conflicting with glibc's full prototype.
+    "-std=gnu89"
+  ];
+
   patches = [
     # don't use mysql.h
     ./options.patch

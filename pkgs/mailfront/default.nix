@@ -25,6 +25,12 @@ in stdenv.mkDerivation rec {
   buildInputs = [cvm bglibs] ++ lib.optional (luaPackage != null) luaPackage;
   inherit bglibs;
 
+  NIX_CFLAGS_COMPILE = [
+    # Modern GCC (C23 defaults) rejects bglibs' K&R-style "extern int select();"
+    # declaration as conflicting with glibc's full prototype.
+    "-std=gnu89"
+  ];
+
   configurePhase = ''
     echo "gcc -W -Wall -Wshadow -O -g -I$bglibs/include -I$cvm/include" > conf-cc
     echo "gcc -s -L$bglibs/lib -L$cvm/lib" > conf-ld
