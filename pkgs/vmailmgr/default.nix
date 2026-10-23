@@ -18,6 +18,9 @@ in stdenv.mkDerivation rec {
 
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
+    # Modern G++ rejects passing "int (*)(int)" signal handlers where
+    # glibc's signal() expects "void (*)(int)", previously just a warning.
+    "-fpermissive"
   ];
 
   preConfigure = ''
