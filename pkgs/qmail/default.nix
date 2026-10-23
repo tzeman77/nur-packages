@@ -10,7 +10,9 @@ in stdenv.mkDerivation rec {
   queue-fix = stdenv.mkDerivation {
     name = "queue-fix-1.4";
     src = fetchurl {
-      url = "http://www.netmeridian.com/e-huss/queue-fix-1.4.tar.gz";
+      # netmeridian.com no longer serves this file (returns an HTML error
+      # page with HTTP 200), so pull it from the Wayback Machine instead.
+      url = "https://web.archive.org/web/20210126043039if_/http://www.netmeridian.com/e-huss/queue-fix-1.4.tar.gz";
       sha256 = "15h41l5g4a69pd0zshhzx9z1k8b7ishm6nwj73pqyni2wdh67nk3";
     };
     patches = [
@@ -18,6 +20,10 @@ in stdenv.mkDerivation rec {
     ];
     NIX_CFLAGS_COMPILE = [
       "-Wno-error=implicit-function-declaration"
+      # Modern GCC (C23 defaults) treats K&R-style "T f()" declarations as
+      # "takes zero parameters" instead of "unspecified parameters", breaking
+      # calls against qmail's K&R prototypes (stralloc_*, str_diff, etc).
+      "-std=gnu89"
     ];
     installPhase = ''
       mkdir -p $out/{bin,doc}
@@ -51,6 +57,10 @@ in stdenv.mkDerivation rec {
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"
     "-Wno-error=implicit-int"
+    # Modern GCC (C23 defaults) treats K&R-style "T f()" declarations as
+    # "takes zero parameters" instead of "unspecified parameters", breaking
+    # calls against qmail's K&R prototypes (stralloc_*, str_diff, etc).
+    "-std=gnu89"
   ];
 
   buildFlags = "it man";
