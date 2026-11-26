@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchurl, libxcrypt }:
+{ lib, stdenv, fetchurl, libxcrypt-legacy }:
 
 let
   pkg = "vmailmgr";
@@ -12,9 +12,16 @@ in stdenv.mkDerivation rec {
     sha256 = "1hlrqcs5ddynh8v43sj4p6ri3gsyxqy45s0jr5sbz4crn8yqfrk2";
   };
 
-  buildInputs = [ libxcrypt ];
+  buildInputs = [ libxcrypt-legacy ];
 
-  patches = [ ./compile.patch ./checkvpw.patch ]; # compile (strcasestr redefined)
+  patches = [
+    ./compile.patch # compile (strcasestr redefined)
+    ./checkvpw.patch
+    # crypt() returns NULL for hash formats the linked libxcrypt can't
+    # verify (e.g. unknown future schemes); crypt_cmp compared against it
+    # unconditionally, segfaulting via strcmp(NULL, ...).
+    ./pwcrypt-nullcheck.patch
+  ];
 
   NIX_CFLAGS_COMPILE = [
     "-Wno-error=implicit-function-declaration"

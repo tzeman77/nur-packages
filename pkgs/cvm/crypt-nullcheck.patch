@@ -1,0 +1,26 @@
+--- cvm-0.97.orig/cvm-unix.c
++++ cvm-0.97/cvm-unix.c
+@@ -51,9 +51,10 @@
+ 
+ int cvm_module_authenticate(void)
+ {
++  const char* enc;
+   CVM_CRED_REQUIRED(PASSWORD);
+-  if (strcmp(crypt(cvm_module_credentials[CVM_CRED_PASSWORD].s, pw->pw_passwd),
+-	     pw->pw_passwd) != 0)
++  enc = crypt(cvm_module_credentials[CVM_CRED_PASSWORD].s, pw->pw_passwd);
++  if (enc == 0 || strcmp(enc, pw->pw_passwd) != 0)
+     return CVME_PERMFAIL;
+   return 0;
+ }
+--- cvm-0.97.orig/cvm-vmailmgr.c
++++ cvm-0.97/cvm-vmailmgr.c
+@@ -141,7 +141,7 @@
+   }
+   else
+     enc = crypt(pass, stored);
+-  if (strcmp(enc, stored) == 0) {
++  if (enc != 0 && strcmp(enc, stored) == 0) {
+     if (do_autoconvert
+ 	&& (stored[0] != '$' || stored[1] != '0' || stored[2] != '$'))
+       return vmailmgr_autoconvert();

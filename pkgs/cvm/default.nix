@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchurl, libtool, bglibs, libxcrypt }:
+{ lib, stdenv, fetchurl, libtool, bglibs, libxcrypt-legacy }:
 
 let
   pkg = "cvm";
@@ -12,7 +12,7 @@ in stdenv.mkDerivation rec {
     sha256 = "0iqc1akzzidazps9a1jg5l41vssvi0k572z2awafjancccfpbrw2";
   };
 
-  buildInputs = [libtool bglibs libxcrypt];
+  buildInputs = [libtool bglibs libxcrypt-legacy];
 
   inherit bglibs;
 
@@ -27,6 +27,10 @@ in stdenv.mkDerivation rec {
     ./link-main.patch
     # fix dangling symlink for libcvm-client.a
     ./insthier.patch
+    # crypt() returns NULL for hash formats the linked libxcrypt can't
+    # verify; both modules compared/strcmp'd against it unconditionally,
+    # segfaulting via strcmp(NULL, ...).
+    ./crypt-nullcheck.patch
   ];
 
   configurePhase = ''

@@ -1,0 +1,11 @@
+--- vmailmgr-0.97.orig/lib/misc/pwcrypt.cc
++++ vmailmgr-0.97/lib/misc/pwcrypt.cc
+@@ -78,6 +78,8 @@
+     encrypted = null_crypt(pass);
+   else
+     encrypted = crypt(pass.c_str(), stored.c_str());
++  if(!encrypted)
++    return false;
+   return stored == encrypted;
+ }
+ 
