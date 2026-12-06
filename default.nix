@@ -51,8 +51,10 @@ rec {
   }).php56;
   phpMyAdmin = pkgs.callPackage ./pkgs/phpMyAdmin { };
   pure-ftpd = pkgs.callPackage ./pkgs/pure-ftpd { };
-  pywhois = with python3.pkgs; pkgs.callPackage ./pkgs/pywhois {
-    inherit buildPythonPackage future;
+  # python312, not python3 (3.13) - future (a real dependency, see
+  # pkgs/pywhois/default.nix) disables itself on python >= 3.13.
+  pywhois = with pkgs.python312.pkgs; pkgs.callPackage ./pkgs/pywhois {
+    inherit buildPythonPackage setuptools future;
   };
   qmail = pkgs.callPackage ./pkgs/qmail { };
   qmail-autoresponder = pkgs.callPackage ./pkgs/qmail-autoresponder {
