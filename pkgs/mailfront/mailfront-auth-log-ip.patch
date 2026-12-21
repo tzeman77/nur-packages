@@ -1,0 +1,42 @@
+diff --git a/plugin-cvm-authenticate.c b/plugin-cvm-authenticate.c
+index b8ce62d..2a6991e 100644
+--- a/plugin-cvm-authenticate.c
++++ b/plugin-cvm-authenticate.c
+@@ -3,6 +3,7 @@
+ #include <cvm/facts.h>
+ #include <cvm/sasl.h>
+ #include <stdlib.h>
++#include <bglibs/msg.h>
+ 
+ static RESPONSE(authfail, 421, "4.3.0 Failed to initialize AUTH");
+ static RESPONSE(auth_already, 503, "5.5.1 You are already authenticated.");
+@@ -20,6 +21,20 @@ static int enabled(void)
+ 	|| (session_getnum("tls_state", 0) > 0));
+ }
+ 
++/* Log failed attempts with the client IP so fail2ban can match one line. */
++static void log_authfail(const str* param)
++{
++  static str mech;
++  const char* ip;
++  unsigned i;
++  for (i = 0; i < param->len && param->s[i] != ' '; ++i) ;
++  if (!str_copyb(&mech, param->s, i))
++    return;
++  if ((ip = getprotoenv("REMOTEIP")) == 0)
++    ip = UNKNOWN;
++  msg4("AUTH ", mech.s, " failed from ", ip);
++}
++
+ static int cmd_AUTH(str* param)
+ {
+   int i;
+@@ -27,6 +42,8 @@ static int cmd_AUTH(str* param)
+     return respond(&resp_auth_already);
+   if ((i = sasl_auth1(&saslauth, param)) != 0) {
+     const char* msg = sasl_auth_msg(&i);
++    if (i >= 500)
++      log_authfail(param);
+     return respond_line(i, 1, msg, strlen(msg));
+   }
+   else {

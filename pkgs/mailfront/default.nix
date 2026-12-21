@@ -20,6 +20,7 @@ in stdenv.mkDerivation rec {
     ./Add-STARTTLS-support-in-imapfront-auth.c.patch # minor fix of include <bglibs/...>
     ./Add-ucspitls.h-and-ucspitls.c-in-Makefile-and-ucspit.patch
     ./Add-STLS-support-in-pop3front-auth.c.patch
+    ./mailfront-auth-log-ip.patch
   ];
 
   buildInputs = [cvm bglibs] ++ lib.optional (luaPackage != null) luaPackage;
