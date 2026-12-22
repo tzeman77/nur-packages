@@ -2,11 +2,11 @@
 
 stdenv.mkDerivation rec {
   pname = "phpMyAdmin";
-  version = "5.2.0";
+  version = "5.2.3";
 
   src = fetchurl {
     url = "https://files.phpmyadmin.net/phpMyAdmin/${version}/phpMyAdmin-${version}-all-languages.zip";
-    sha256 = "sha256-4dNz5yDtQCCH7VaRt6GTXuo5rzDqxmpY5qeR5kgWewY=";
+    sha256 = "sha256-LS4TxzU2bTGEJceOTuLMj8ZI13+ro93qLNUW5DiFcz8=";
   };
 
   buildInputs = [ unzip ];
