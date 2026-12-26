@@ -1,0 +1,59 @@
+diff --git a/plugin-cvm-authenticate.c b/plugin-cvm-authenticate.c
+--- a/plugin-cvm-authenticate.c
++++ b/plugin-cvm-authenticate.c
+@@ -13,6 +13,7 @@
+ 
+ static str auth_caps;
+ static int require_tls;
++static const char* deny_users;
+ 
+ static int enabled(void)
+ {
+@@ -35,6 +36,24 @@
+   msg4("AUTH ", mech.s, " failed from ", ip);
+ }
+ 
++/* Is name listed in AUTH_DENY_USERS (comma-separated, exact match)? */
++static int denied_user(const char* name)
++{
++  const char* p;
++  const char* end;
++  size_t len;
++  if (deny_users == 0 || name == 0)
++    return 0;
++  len = strlen(name);
++  for (p = deny_users; *p != 0; p = (*end == 0) ? end : end + 1) {
++    if ((end = strchr(p, ',')) == 0)
++      end = p + strlen(p);
++    if ((size_t)(end - p) == len && len > 0 && memcmp(p, name, len) == 0)
++      return 1;
++  }
++  return 0;
++}
++
+ static int cmd_AUTH(str* param)
+ {
+   int i;
+@@ -46,6 +65,13 @@
+       log_authfail(param);
+     return respond_line(i, 1, msg, strlen(msg));
+   }
++  else if (denied_user(cvm_fact_username)) {
++    /* Valid password, but the account may not send: answer exactly as
++     * for a wrong password (sasl_auth_msg(SASL_AUTH_FAILED)). */
++    msg3("AUTH user ", cvm_fact_username, " denied by AUTH_DENY_USERS");
++    log_authfail(param);
++    return respond_line(501, 1, "Authentication failed.", 22);
++  }
+   else {
+     session_setnum("authenticated", 1);
+     session_setenv("PLUGIN_CVM_AUTH_AUTHENTICATED", "1", 0);
+@@ -79,6 +105,8 @@
+ static const response* init(void)
+ {
+   require_tls = getenv("AUTH_REQUIRES_TLS") != 0;
++  if ((deny_users = getenv("AUTH_DENY_USERS")) != 0 && *deny_users == 0)
++    deny_users = 0;
+ 
+   if (!sasl_auth_init(&saslauth))
+     return &resp_authfail;

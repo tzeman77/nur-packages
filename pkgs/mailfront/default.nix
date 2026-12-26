@@ -21,6 +21,9 @@ in stdenv.mkDerivation rec {
     ./Add-ucspitls.h-and-ucspitls.c-in-Makefile-and-ucspit.patch
     ./Add-STLS-support-in-pop3front-auth.c.patch
     ./mailfront-auth-log-ip.patch
+    # AUTH_DENY_USERS=name,...: refuse SMTP AUTH for these virtual users
+    # even with a valid password (answered and logged as a failed login).
+    ./mailfront-auth-deny-users.patch
   ];
 
   buildInputs = [cvm bglibs] ++ lib.optional (luaPackage != null) luaPackage;
